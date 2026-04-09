@@ -448,7 +448,14 @@
         
         if (cell.cell_type === "code" && cell.output_area && cell.output_area.outputs) {
             cell.output_area.outputs.forEach(function(output) {
-                if (output.text) {
+                if (output.output_type === "error") {
+                    result.text += output.ename + ": " + output.evalue + "\n";
+                    if (output.traceback) {
+                        output.traceback.forEach(function(tb) {
+                            result.text += tb.replace(/\u001b\[[0-9;]*m/g, "") + "\n";
+                        });
+                    }
+                } else if (output.text) {
                     result.text += output.text;
                 } else if (output.data && output.data["text/plain"]) {
                     result.text += output.data["text/plain"];
